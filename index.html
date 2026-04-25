@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Random Number Generator – Generate Random Numbers Instantly</title>
+  <meta name="description" content="Free random number generator. Generate one or many random numbers between any range. Supports integers, decimals, and unique number sets." />
+  <meta name="keywords" content="random number generator, random number, RNG, random number between 1 and 10, random number picker, lottery number generator" />
+  <link rel="canonical" href="https://rng.quickutils.tools/" />
+  <meta property="og:title" content="Random Number Generator" />
+  <meta property="og:description" content="Generate random numbers instantly. Any range, any quantity. Free and fast." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rng.quickutils.tools/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8872742474601337" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0D0D0D; --surface: #161616; --surface2: #1F1F1F; --border: #2A2A2A;
+      --ink: #F5F5F5; --ink-mid: #A0A0A0; --ink-dim: #555;
+      --pink: #EC4899; --pink-light: rgba(236,72,153,0.12); --pink-border: rgba(236,72,153,0.3);
+      --radius: 8px; --radius-lg: 14px;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+    .ad-banner-top { background: var(--surface); border-bottom: 1px solid var(--border); text-align: center; padding: 8px 16px; font-size: 11px; color: var(--ink-dim); letter-spacing: .08em; text-transform: uppercase; }
+    header { padding: 52px 24px 44px; text-align: center; position: relative; }
+    header::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center top, rgba(236,72,153,0.08) 0%, transparent 65%); pointer-events: none; }
+    .header-eyebrow { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--pink); margin-bottom: 16px; font-weight: 400; }
+    header h1 { font-family: 'Unbounded', sans-serif; font-size: clamp(1.6rem, 4vw, 2.8rem); font-weight: 900; line-height: 1.15; margin-bottom: 14px; }
+    header h1 em { font-style: normal; color: var(--pink); }
+    header p { font-size: 1rem; color: var(--ink-mid); max-width: 400px; margin: 0 auto; font-weight: 300; }
+    main { max-width: 620px; margin: 0 auto; padding: 24px 20px 80px; }
+
+    /* BIG NUMBER DISPLAY */
+    .number-display { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 48px 24px; text-align: center; margin-bottom: 16px; position: relative; overflow: hidden; cursor: pointer; transition: border-color .15s; }
+    .number-display:hover { border-color: var(--pink); }
+    .number-display::before { content: ''; position: absolute; inset: 0; background: var(--pink-light); opacity: 0; transition: opacity .15s; }
+    .number-display:hover::before { opacity: 1; }
+    .number-display-label { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 16px; position: relative; }
+    .number-value { font-family: 'Unbounded', sans-serif; font-size: clamp(3rem, 10vw, 6rem); font-weight: 900; color: var(--pink); line-height: 1; position: relative; word-break: break-all; transition: transform .1s; }
+    .number-value.pop { transform: scale(1.05); }
+    .click-hint { font-size: 12px; color: var(--ink-dim); margin-top: 16px; position: relative; }
+
+    /* GENERATE BUTTON */
+    .generate-btn { width: 100%; padding: 16px; background: var(--pink); color: white; border: none; border-radius: var(--radius); font-family: 'Unbounded', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all .15s; margin-bottom: 16px; letter-spacing: .02em; }
+    .generate-btn:hover { background: #DB2777; transform: translateY(-1px); }
+    .generate-btn:active { transform: translateY(0); }
+
+    /* SETTINGS */
+    .settings-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 16px; }
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .setting-group label { display: block; font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-mid); margin-bottom: 8px; }
+    .setting-group input { width: 100%; padding: 10px 14px; font-family: 'DM Mono', monospace; font-size: 1.1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface2); color: var(--ink); outline: none; transition: border-color .15s; }
+    .setting-group input:focus { border-color: var(--pink); }
+
+    .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--border); }
+    .settings-row label { font-size: 13px; color: var(--ink-mid); }
+    .toggle { position: relative; width: 40px; height: 22px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 22px; cursor: pointer; transition: background .15s; }
+    .toggle-slider::before { content: ''; position: absolute; width: 16px; height: 16px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: transform .15s; }
+    .toggle input:checked + .toggle-slider { background: var(--pink); }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+    /* QUANTITY + RESULTS */
+    .quantity-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+    .quantity-row label { font-size: 13px; color: var(--ink-mid); flex: 1; }
+    .qty-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface2); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--ink-mid); transition: all .15s; }
+    .qty-btn:hover { border-color: var(--pink); color: var(--pink); }
+    .qty-display { font-family: 'DM Mono', monospace; font-size: 1.1rem; font-weight: 700; color: var(--ink); min-width: 28px; text-align: center; }
+
+    /* MULTI RESULTS */
+    .multi-results { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; display: none; }
+    .multi-results.show { display: block; }
+    .multi-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .copy-all-btn { padding: 5px 12px; background: transparent; border: 1px solid var(--border); border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 12px; color: var(--ink-mid); cursor: pointer; transition: all .12s; }
+    .copy-all-btn:hover { border-color: var(--pink); color: var(--pink); }
+    .copy-all-btn.copied { border-color: #059669; color: #059669; }
+    .numbers-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .number-chip { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; font-family: 'DM Mono', monospace; font-size: 1rem; font-weight: 500; color: var(--pink); }
+
+    /* QUICK PRESETS */
+    .presets { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; }
+    .presets-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 12px; }
+    .presets-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .preset-chip { padding: 6px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; font-size: 12px; cursor: pointer; color: var(--ink-mid); transition: all .12s; }
+    .preset-chip:hover { border-color: var(--pink); color: var(--pink); }
+
+    /* SHARE */
+    .utility-bar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .utility-bar-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim); width: 100%; margin-bottom: 4px; }
+    .share-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 20px; font-size: 12px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; border: 1px solid var(--border); text-decoration: none; transition: opacity .15s, transform .1s; color: white; }
+    .share-btn:hover { opacity: .85; transform: translateY(-1px); }
+    .share-btn.tw { background: #000; border-color: #333; }
+    .share-btn.fb { background: #1877F2; border-color: #1877F2; }
+    .share-btn.wa { background: #25D366; border-color: #25D366; color: #000; }
+    .share-btn.rd { background: #FF4500; border-color: #FF4500; }
+    .share-btn.cl { background: transparent; color: var(--ink-mid); border-color: var(--border); }
+    .share-btn.cl.copied { border-color: #059669; color: #059669; }
+    .bookmark-tip { width: 100%; font-size: 12px; color: var(--ink-dim); margin-top: 4px; }
+    .bookmark-tip kbd { background: var(--surface2); border: 1px solid var(--border); border-radius: 3px; padding: 1px 6px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink); }
+
+    .related-section { margin-bottom: 16px; }
+    .related-section h2 { font-family: 'Unbounded', sans-serif; font-size: .9rem; font-weight: 700; color: var(--ink); margin-bottom: 14px; }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .related-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-decoration: none; display: block; transition: border-color .15s; }
+    .related-card:hover { border-color: var(--pink); }
+    .related-card-emoji { font-size: 1.3rem; margin-bottom: 6px; }
+    .related-card-title { font-size: .85rem; font-weight: 500; color: var(--ink); margin-bottom: 3px; }
+    .related-card-desc { font-size: 11px; color: var(--ink-mid); }
+
+    .embed-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+    .embed-section h3 { font-size: 11px; color: var(--ink-dim); margin-bottom: 10px; letter-spacing: .05em; text-transform: uppercase; }
+    .embed-code { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink-mid); word-break: break-all; margin-bottom: 10px; line-height: 1.6; }
+    .embed-copy-btn { padding: 7px 16px; background: transparent; border: 1px solid var(--border); border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 12px; color: var(--ink-mid); cursor: pointer; transition: all .12s; }
+    .embed-copy-btn:hover { border-color: var(--pink); color: var(--pink); }
+    .embed-copy-btn.copied { border-color: #059669; color: #059669; }
+
+    .ad-inline { background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius-lg); padding: 16px; text-align: center; color: var(--ink-dim); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; min-height: 90px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+
+    .content-section { margin-bottom: 16px; }
+    .content-section h2 { font-family: 'Unbounded', sans-serif; font-size: 1rem; font-weight: 700; color: var(--ink); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .faq-item { margin-bottom: 20px; }
+    .faq-item h3 { font-size: 1rem; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+    .faq-item p { font-size: .9rem; color: var(--ink-mid); margin: 0; line-height: 1.65; }
+
+    footer { background: var(--surface); border-top: 1px solid var(--border); color: var(--ink-dim); text-align: center; padding: 32px 24px; font-size: 13px; margin-top: 48px; }
+    footer a { color: var(--pink); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    footer .footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 16px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="ad-banner-top">Advertisement</div>
+  <header>
+    <p class="header-eyebrow">Free Online Tool</p>
+    <h1>Random Number<br><em>Generator</em></h1>
+    <p>Generate truly random numbers between any range, instantly.</p>
+  </header>
+  <main>
+
+    <!-- BIG DISPLAY -->
+    <div class="number-display" onclick="generate()" title="Click to generate">
+      <div class="number-display-label">Your random number</div>
+      <div class="number-value" id="number-value">?</div>
+      <div class="click-hint">Click to generate · or press Space</div>
+    </div>
+
+    <button class="generate-btn" onclick="generate()">🎲 Generate Random Number</button>
+
+    <!-- SETTINGS -->
+    <div class="settings-card">
+      <div class="settings-grid">
+        <div class="setting-group">
+          <label>Minimum</label>
+          <input type="number" id="min-val" value="1" oninput="generate()" />
+        </div>
+        <div class="setting-group">
+          <label>Maximum</label>
+          <input type="number" id="max-val" value="100" oninput="generate()" />
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <label>Include decimals</label>
+        <label class="toggle"><input type="checkbox" id="use-decimal" onchange="generate()"><span class="toggle-slider"></span></label>
+      </div>
+
+      <div class="quantity-row">
+        <label>How many numbers?</label>
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <span class="qty-display" id="qty-display">1</span>
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+      </div>
+
+      <div class="settings-row" id="unique-row" style="display:none">
+        <label>No repeats (unique numbers)</label>
+        <label class="toggle"><input type="checkbox" id="unique" onchange="generate()"><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+
+    <!-- MULTI RESULTS -->
+    <div class="multi-results" id="multi-results">
+      <div class="multi-label">
+        <span id="multi-label-text">Generated numbers</span>
+        <button class="copy-all-btn" id="copy-all-btn" onclick="copyAll()">Copy all</button>
+      </div>
+      <div class="numbers-grid" id="numbers-grid"></div>
+    </div>
+
+    <!-- PRESETS -->
+    <div class="presets">
+      <div class="presets-label">Quick presets</div>
+      <div class="presets-grid">
+        <button class="preset-chip" onclick="setPreset(1,10,1)">1 – 10</button>
+        <button class="preset-chip" onclick="setPreset(1,100,1)">1 – 100</button>
+        <button class="preset-chip" onclick="setPreset(1,6,1)">Dice (1–6)</button>
+        <button class="preset-chip" onclick="setPreset(0,1,1)">Coin flip (0–1)</button>
+        <button class="preset-chip" onclick="setPreset(1,49,6)">Lottery (6 of 49)</button>
+        <button class="preset-chip" onclick="setPreset(1,1000,1)">1 – 1,000</button>
+      </div>
+    </div>
+
+    <!-- SHARE -->
+    <div class="utility-bar">
+      <span class="utility-bar-label">Share this tool:</span>
+      <a class="share-btn tw" id="sh-tw" href="#" target="_blank" rel="noopener">𝕏 Twitter</a>
+      <a class="share-btn fb" id="sh-fb" href="#" target="_blank" rel="noopener">Facebook</a>
+      <a class="share-btn wa" id="sh-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="share-btn rd" id="sh-rd" href="#" target="_blank" rel="noopener">Reddit</a>
+      <button class="share-btn cl" id="sh-cl" onclick="copyLink()">Copy link</button>
+      <div class="bookmark-tip" id="bookmark-text">Press <kbd>Ctrl+D</kbd> to bookmark this tool.</div>
+    </div>
+
+    <div class="related-section">
+      <h2>More free tools</h2>
+      <div class="related-grid" id="related-tools-grid"></div>
+    </div>
+
+    <div class="embed-section">
+      <h3>Embed this tool on your site</h3>
+      <p style="font-size:12px;color:var(--ink-dim);margin-bottom:10px;">Free to embed. Includes a "Powered by quickutils.tools" link.</p>
+      <div class="embed-code">&lt;iframe src="https://rng.quickutils.tools/?embed=1" width="100%" height="520" frameborder="0" title="Random Number Generator — quickutils.tools"&gt;&lt;/iframe&gt;</div>
+      <button class="embed-copy-btn" onclick="copyEmbed(this)">Copy embed code</button>
+    </div>
+
+    <div class="ad-inline">Advertisement · 728×90</div>
+
+    <div class="content-section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <h3>How do I generate a random number between 1 and 10?</h3>
+        <p>Set the minimum to 1 and maximum to 10, then click Generate. The tool uses your browser's cryptographically strong random number generator for truly unpredictable results.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Is this truly random?</h3>
+        <p>Yes — this tool uses the <code>crypto.getRandomValues()</code> API built into modern browsers, which provides cryptographically strong random numbers. It's far more random than typical pseudo-random generators.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Can I generate lottery numbers?</h3>
+        <p>Yes — click the "Lottery (6 of 49)" preset to generate 6 unique random numbers between 1 and 49. Toggle "No repeats" on to ensure each number appears only once, which is required for most lottery formats.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How do I simulate a dice roll?</h3>
+        <p>Click the "Dice (1–6)" preset or set the range to 1–6 and click Generate. Each result has an equal 1-in-6 probability, just like a fair die.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Can I generate multiple random numbers at once?</h3>
+        <p>Yes — use the "How many numbers?" control to set a quantity up to 100. Enable "No repeats" to ensure all numbers are unique within your chosen range.</p>
+      </div>
+    </div>
+
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="/about.html">About</a>
+      <a href="/privacy.html">Privacy Policy</a>
+      <a href="https://quickutils.tools/contact.html">Contact</a>
+      <a href="https://quickutils.tools">All Tools</a>
+    </div>
+    <p>&copy; 2026 <a href="https://quickutils.tools">quickutils.tools</a> — All numbers generated in your browser. No data stored.</p>
+  </footer>
+
+  <script>
+    const TOOL_URL = 'https://rng.quickutils.tools/';
+    const SHARE_MSG = encodeURIComponent('Free random number generator — any range, any quantity, truly random: ' + TOOL_URL);
+    const ENC_URL = encodeURIComponent(TOOL_URL);
+
+    const isMac = /mac/i.test(navigator.platform);
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isAndroid = /android/i.test(navigator.userAgent);
+    if (isIOS) document.getElementById('bookmark-text').innerHTML = '🔖 Tap share (↑) then "Add to Home Screen".';
+    else if (isAndroid) document.getElementById('bookmark-text').innerHTML = '🔖 Tap menu (⋮) then "Add to Home Screen".';
+    else if (isMac) document.getElementById('bookmark-text').innerHTML = 'Press <kbd>Cmd+D</kbd> to bookmark.';
+
+    document.getElementById('sh-tw').href = `https://twitter.com/intent/tweet?text=${SHARE_MSG}`;
+    document.getElementById('sh-fb').href = `https://www.facebook.com/sharer/sharer.php?u=${ENC_URL}`;
+    document.getElementById('sh-wa').href = `https://wa.me/?text=${SHARE_MSG}`;
+    document.getElementById('sh-rd').href = `https://www.reddit.com/submit?url=${ENC_URL}&title=${encodeURIComponent('Free random number generator — any range, truly random')}`;
+
+    function copyLink() {
+      navigator.clipboard.writeText(TOOL_URL).then(() => {
+        const btn = document.getElementById('sh-cl');
+        btn.textContent = '✓ Copied!'; btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Copy link'; btn.classList.remove('copied'); }, 2000);
+      });
+    }
+    function copyEmbed(btn) {
+      navigator.clipboard.writeText(document.querySelector('.embed-code').textContent).then(() => {
+        btn.textContent = '✓ Copied!'; btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Copy embed code'; btn.classList.remove('copied'); }, 2000);
+      });
+    }
+
+    let qty = 1;
+    let lastNumbers = [];
+
+    function cryptoRandom() {
+      const arr = new Uint32Array(1);
+      crypto.getRandomValues(arr);
+      return arr[0] / (0xFFFFFFFF + 1);
+    }
+
+    function randInRange(min, max, decimal) {
+      if (decimal) return parseFloat((cryptoRandom() * (max - min) + min).toFixed(2));
+      return Math.floor(cryptoRandom() * (max - min + 1)) + min;
+    }
+
+    function generate() {
+      const min = parseFloat(document.getElementById('min-val').value);
+      const max = parseFloat(document.getElementById('max-val').value);
+      const decimal = document.getElementById('use-decimal').checked;
+      const unique = document.getElementById('unique').checked;
+
+      if (isNaN(min) || isNaN(max) || min >= max) return;
+
+      let numbers = [];
+      if (qty === 1) {
+        const n = randInRange(min, max, decimal);
+        document.getElementById('number-value').textContent = n;
+        const el = document.getElementById('number-value');
+        el.classList.remove('pop');
+        requestAnimationFrame(() => { el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 150); });
+        document.getElementById('multi-results').classList.remove('show');
+        lastNumbers = [n];
+      } else {
+        const range = Math.floor(max) - Math.ceil(min) + 1;
+        const maxUnique = decimal ? Infinity : range;
+        const actualQty = unique ? Math.min(qty, maxUnique) : qty;
+
+        if (unique && !decimal) {
+          const pool = Array.from({length: range}, (_,i) => Math.ceil(min) + i);
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(cryptoRandom() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          numbers = pool.slice(0, actualQty).sort((a,b) => a-b);
+        } else {
+          for (let i = 0; i < actualQty; i++) numbers.push(randInRange(min, max, decimal));
+        }
+
+        document.getElementById('number-value').textContent = numbers[0];
+        const grid = document.getElementById('numbers-grid');
+        grid.innerHTML = numbers.map(n => `<span class="number-chip">${n}</span>`).join('');
+        document.getElementById('multi-label-text').textContent = `${numbers.length} random numbers`;
+        document.getElementById('multi-results').classList.add('show');
+        lastNumbers = numbers;
+      }
+    }
+
+    function changeQty(d) {
+      qty = Math.max(1, Math.min(100, qty + d));
+      document.getElementById('qty-display').textContent = qty;
+      document.getElementById('unique-row').style.display = qty > 1 ? 'flex' : 'none';
+      generate();
+    }
+
+    function setPreset(min, max, q) {
+      document.getElementById('min-val').value = min;
+      document.getElementById('max-val').value = max;
+      qty = q;
+      document.getElementById('qty-display').textContent = q;
+      document.getElementById('unique-row').style.display = q > 1 ? 'flex' : 'none';
+      if (q > 1) document.getElementById('unique').checked = true;
+      generate();
+    }
+
+    function copyAll() {
+      navigator.clipboard.writeText(lastNumbers.join(', ')).then(() => {
+        const btn = document.getElementById('copy-all-btn');
+        btn.textContent = '✓ Copied!'; btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Copy all'; btn.classList.remove('copied'); }, 2000);
+      });
+    }
+
+    // Space bar to generate
+    document.addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); generate(); } });
+
+    // Embed mode
+    if (new URLSearchParams(window.location.search).get('embed') === '1') {
+      document.querySelector('.ad-banner-top').style.display = 'none';
+      document.querySelector('header').style.display = 'none';
+      document.querySelector('.related-section') && (document.querySelector('.related-section').style.display = 'none');
+      document.querySelector('.embed-section') && (document.querySelector('.embed-section').style.display = 'none');
+      document.querySelector('.content-section') && (document.querySelector('.content-section').style.display = 'none');
+      document.querySelector('.ad-inline') && (document.querySelector('.ad-inline').style.display = 'none');
+      document.querySelector('footer').innerHTML = '<div style="text-align:center;padding:12px;font-size:12px;font-family:sans-serif;color:#555;">Powered by <a href="https://quickutils.tools" target="_blank" style="color:#EC4899;text-decoration:none;font-weight:500;">quickutils.tools</a></div>';
+    }
+  </script>
+  <script src="https://quickutils.tools/tools.js" onload="renderRelatedTools({currentUrl:'https://rng.quickutils.tools/'})"></script>
+</body>
+</html>
